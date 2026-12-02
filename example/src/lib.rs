@@ -1,3 +1,5 @@
+use jiff::civil::{date, Time};
+use jiff::fmt::temporal::Pieces;
 use prost_types::Timestamp;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -23,12 +25,19 @@ where
     let value = Option::<String>::deserialize(deserializer)?;
     value
         .map(|value| {
-            let timestamp = value
-                .parse::<jiff::Timestamp>()
-                .map_err(serde::de::Error::custom)?;
+            let pieces = Pieces::parse(&value).map_err(serde::de::Error::custom)?;
+            let time = pieces
+                .time()
+                .ok_or_else(|| serde::de::Error::custom("timestamp is missing a time"))?;
+            let offset = pieces
+                .to_numeric_offset()
+                .ok_or_else(|| serde::de::Error::custom("timestamp is missing a UTC offset"))?;
+            // Civil dates cover the last day of year 9999, unlike jiff::Timestamp.
+            let midnight = date(1970, 1, 1).duration_until(pieces.date());
             let timestamp = Timestamp {
-                seconds: timestamp.as_second(),
-                nanos: timestamp.subsec_nanosecond(),
+                seconds: midnight.as_secs() + Time::MIN.duration_until(time).as_secs()
+                    - i64::from(offset.seconds()),
+                nanos: time.subsec_nanosecond(),
             };
             validate_timestamp(&timestamp).map_err(serde::de::Error::custom)?;
             Ok(timestamp)
@@ -36,12 +45,9 @@ where
         .transpose()
 }
 
-fn format_timestamp(value: &Timestamp) -> Result<String, String> {
-    validate_timestamp(value).map_err(str::to_owned)?;
-    let nanoseconds = i128::from(value.seconds) * 1_000_000_000 + i128::from(value.nanos);
-    Ok(jiff::Timestamp::from_nanosecond(nanoseconds)
-        .map_err(|error| error.to_string())?
-        .to_string())
+fn format_timestamp(value: &Timestamp) -> Result<String, &'static str> {
+    validate_timestamp(value)?;
+    Ok(value.to_string())
 }
 
 fn validate_timestamp(value: &Timestamp) -> Result<(), &'static str> {
@@ -77,8 +83,44 @@ mod tests {
         };
 
         let json = serde_json::to_string(&message).unwrap();
-        assert_eq!(json, r#"{"timestamp":"1970-01-01T00:00:01.25Z"}"#);
+        assert_eq!(json, r#"{"timestamp":"1970-01-01T00:00:01.250Z"}"#);
         assert_eq!(serde_json::from_str::<Message>(&json).unwrap(), message);
+    }
+
+    #[test]
+    fn pre_epoch_fraction_uses_nonnegative_nanos() {
+        let message: Message =
+            serde_json::from_str(r#"{"timestamp":"1970-01-01T00:59:59.000001+01:00"}"#).unwrap();
+        assert_eq!(
+            message.timestamp,
+            Some(Timestamp {
+                seconds: -1,
+                nanos: 1_000
+            })
+        );
+        assert_eq!(
+            serde_json::to_string(&message).unwrap(),
+            r#"{"timestamp":"1969-12-31T23:59:59.000001Z"}"#
+        );
+    }
+
+    #[test]
+    fn timestamp_endpoints_round_trip() {
+        for (seconds, nanos, text) in [
+            (MIN_TIMESTAMP_SECONDS, 0, "0001-01-01T00:00:00Z"),
+            (
+                MAX_TIMESTAMP_SECONDS,
+                999_999_999,
+                "9999-12-31T23:59:59.999999999Z",
+            ),
+        ] {
+            let message = Message {
+                timestamp: Some(Timestamp { seconds, nanos }),
+            };
+            let json = format!(r#"{{"timestamp":"{text}"}}"#);
+            assert_eq!(serde_json::to_string(&message).unwrap(), json);
+            assert_eq!(serde_json::from_str::<Message>(&json).unwrap(), message);
+        }
     }
 
     #[test]

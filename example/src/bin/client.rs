@@ -97,6 +97,13 @@ mod tests {
 
     use super::*;
 
+    #[test]
+    fn hat_response_accepts_an_omitted_timestamp() {
+        let response: MakeHatResponse =
+            serde_json::from_str(r#"{"size":1,"color":"black","name":"top hat"}"#).unwrap();
+        assert_eq!(response.timestamp, None);
+    }
+
     #[tokio::test]
     async fn test_client_with_mocks() {
         let client = ClientBuilder::direct()

@@ -14,7 +14,7 @@ fn main() {
         .extern_path(".google.protobuf.Timestamp", "::prost_types::Timestamp")
         .field_attribute(
             ".service.haberdash.v1.MakeHatResponse.timestamp",
-            "#[serde(serialize_with = \"example::serialize_timestamp\", deserialize_with = \"example::deserialize_timestamp\")]",
+            "#[serde(default, serialize_with = \"example::serialize_timestamp\", deserialize_with = \"example::deserialize_timestamp\")]",
         )
         .compile_protos(&proto_source_files, &["./proto"])
         .expect("error compiling protos");
