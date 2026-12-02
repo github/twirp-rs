@@ -48,7 +48,6 @@ make lint
 
 1. Go to the `Create Release PR` action and press the button to run the action. This will use `release-plz` to create a new release PR.
 1. Adjust the generated changelog and version number(s) as necessary.
-1. Make sure the `CI` checks run. The release PR is opened by `github-actions[bot]` using `GITHUB_TOKEN`, so its `CI` run waits for maintainer approval and the required `lint` and `test` checks won't report until then. Approve the pending run from the PR, or push a commit (such as the changes from the previous step) to start a new run.
 1. Get PR approval
 1. Merge the PR. The `publish-release.yml` workflow will automatically publish a new release of any crate whose version has changed.
 
