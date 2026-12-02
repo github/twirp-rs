@@ -38,11 +38,7 @@ Make sure you have [rust toolchain installed](https://www.rust-lang.org/tools/in
 cargo build && cargo test
 ```
 
-Run clippy and fix any lints:
-
-```sh
-make lint
-```
+To format Rust changes and check lints, run `cargo fmt --all && make lint` and fix any reported lints.
 
 ## Releasing
 
