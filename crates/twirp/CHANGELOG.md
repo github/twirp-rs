@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1](https://github.com/github/twirp-rs/compare/twirp-v0.12.0...twirp-v0.12.1) - 2026-12-02
+
+### Other
+
+- Merge remote-tracking branch 'origin/main' into agentic-autofix/fix-code-scanning-alerts
+- Merge pull request #336 from github/itsibitzi/20260715-typesafe-client-construction
+- Clarify custom client redirect configuration
+- Document default client redirect behavior
+- Disable redirects in default clients
+- Make client construction typesafe
+
 ### Changed
 
 - Disable redirects in default Twirp clients.
