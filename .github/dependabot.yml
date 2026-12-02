@@ -7,6 +7,13 @@ updates:
       cronjob: "0 5 2 * *" # Second day of each month at 05:00 UTC
     cooldown:
       default-days: 7
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "rust-toolchain"
     directory: "/"
@@ -15,6 +22,13 @@ updates:
       cronjob: "0 5 2 * *" # Second day of each month at 05:00 UTC
     cooldown:
       default-days: 7
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -23,3 +37,10 @@ updates:
       cronjob: "0 5 2 * *" # Second day of each month at 05:00 UTC
     cooldown:
       default-days: 7
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
