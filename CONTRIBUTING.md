@@ -33,7 +33,7 @@ Here are a few things you can do that will increase the likelihood of your pull 
 
 ## Setting up a local build
 
-Make sure you have [rust toolchain installed](https://www.rust-lang.org/tools/install) on your system and then:
+Make sure you have [Rust toolchain installed](https://www.rust-lang.org/tools/install) on your system and then:
 
 ```sh
 cargo build && cargo test
