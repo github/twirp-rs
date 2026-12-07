@@ -57,7 +57,7 @@ fn main() {
 }
 ```
 
-This generates code that you can find in `target/build/your-project-*/out/service.haberdash.v1.rs`. In order to use this code, you'll need to implement the trait for the proto defined service and wire up the service handlers to a hyper web server. See [the example](https://github.com/github/twirp-rs/tree/main/example) for details.
+This generates code that you can find in `target/<profile>/build/your-project-*/out/service.haberdash.v1.rs`. In order to use this code, you'll need to implement the trait for the proto defined service and wire up the service handlers to a hyper web server. See [the example](https://github.com/github/twirp-rs/tree/main/example) for details.
 
 Include the generated code, create a router, register your service, and then serve those routes in the hyper server:
 
@@ -68,7 +68,7 @@ Include the generated code, create a router, register your service, and then ser
 ```rust ,ignore
 use std::sync::Arc;
 
-use async_trait::async_trait;
+use twirp::async_trait::async_trait;
 use axum::Router;
 use haberdash::{MakeHatRequest, MakeHatResponse};
 
@@ -120,8 +120,8 @@ mod haberdash {
 
 #[tokio::main]
 pub async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Client::from_base_url(Url::parse("http://localhost:3000/twirp/")?)?;
-    let resp = client.make_hat(MakeHatRequest { inches: 1 }).await;
+    let client = Client::from_base_url(Url::parse("http://localhost:3000/twirp/")?);
+    let resp = client.make_hat(twirp::Request::new(MakeHatRequest { inches: 1 })).await;
     eprintln!("{:?}", resp);
     Ok(())
 }
