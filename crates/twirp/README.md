@@ -111,7 +111,7 @@ On the client side, you also get a generated twirp client (based on the rpc endp
 ` ,ignore` (including the space) makes rust tests ignore the code without breaking syntax highlighting
 -->
 ```rust ,ignore
-use haberdash::{HaberdasherApiClient, MakeHatRequest, MakeHatResponse};
+use haberdash::{HaberdasherApi, MakeHatRequest};
 use twirp::{url::Url, Client};
 
 mod haberdash {
