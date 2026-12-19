@@ -30,7 +30,7 @@ message MakeHatResponse {
   // The name of a hat is it's type. Like, 'bowler', or something.
   string name = 3;
 
-  // Demonstrate importing an external message.
+  // Demonstrate importing a protobuf well-known type.
   google.protobuf.Timestamp timestamp = 4;
 }
 

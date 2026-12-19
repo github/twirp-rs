@@ -72,7 +72,7 @@ impl haberdash::HaberdasherApi for HaberdasherApiServer {
             color: "black".to_string(),
             name: "top hat".to_string(),
             size: data.inches,
-            timestamp: Some(prost_wkt_types::Timestamp {
+            timestamp: Some(prost_types::Timestamp {
                 seconds: ts.as_secs() as i64,
                 nanos: 0,
             }),
